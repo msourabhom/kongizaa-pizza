@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Kongizaa Pizza</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{
+color:#fff;
+background:
+linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,.7)),
+url('https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1600&q=80')
+center/cover fixed;
+}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 50px;background:rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+.logo{font-size:34px;font-weight:700}
+.logo span{color:#ff9d00;font-style:italic}
+.cart{padding:12px 20px;border:1px solid rgba(255,255,255,.3);border-radius:12px;background:rgba(255,255,255,.08)}
+.container{max-width:1300px;margin:35px auto;padding:20px;display:grid;grid-template-columns:1.1fr 1fr;gap:30px}
+h1{font-size:60px;line-height:1.1}
+.orange{color:#ff9d00}
+.tag{margin:15px 0 25px;font-size:22px}
+.form{background:rgba(20,20,20,.78);padding:25px;border-radius:20px}
+.form h2{color:#ff9d00;margin-bottom:15px}
+input,textarea,select{width:100%;padding:14px;margin:10px 0;background:#222;border:1px solid #444;color:#fff;border-radius:10px}
+.row{display:flex;gap:12px}
+button{width:100%;padding:16px;border:none;border-radius:30px;background:linear-gradient(90deg,#ff7a00,#ff2d2d);color:#fff;font-size:18px;font-weight:bold;cursor:pointer;margin-top:12px}
+.cards{display:flex;flex-direction:column;gap:16px}
+.card{display:flex;justify-content:space-between;background:rgba(25,25,25,.8);padding:18px;border-radius:18px}
+.card h3{margin-bottom:8px}
+.price{color:#ff9d00;font-size:24px;font-weight:bold}
+.features{max-width:1300px;margin:20px auto;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:0 20px}
+.feature{background:rgba(20,20,20,.7);padding:20px;border-radius:15px;text-align:center}
+footer{text-align:center;padding:30px;color:#ddd}
+@media(max-width:900px){.container{grid-template-columns:1fr}.features{grid-template-columns:1fr 1fr}h1{font-size:42px}}
+</style>
+</head>
+<body>
+<nav>
+<div class="logo">🍕 Kongizaa <span>Pizza</span></div>
+<div class="cart">🛒 Cart (0)</div>
+</nav>
+
+<div class="container">
+<div>
+<h1>Delicious Pizza,<br><span class="orange">Delivered Fast!</span></h1>
+<p class="tag">Fresh ingredients, bold flavors and cheesy happiness delivered to your door.</p>
+
+<div class="form">
+<h2>🍕 Place Your Order</h2>
+<input id="name" placeholder="Full Name">
+<input id="email" type="email" placeholder="Email Address">
+<input id="phone" placeholder="Phone Number">
+<textarea id="address" placeholder="Delivery Address"></textarea>
+
+<div class="row">
+<select id="pizza">
+<option>Volcano Veg - ₹299</option>
+<option>Kong Supreme - ₹399</option>
+<option>Cheese Blast - ₹349</option>
+</select>
+
+<select id="qty">
+<option>1</option><option>2</option><option>3</option><option>4</option>
+</select>
+</div>
+
+<button onclick="placeOrder()">Order Now</button>
+</div>
+</div>
+
+<div>
+<h2 style="margin-bottom:15px">🔥 Our Special Pizzas</h2>
+<div class="cards">
+<div class="card"><div><h3>Volcano Veg</h3><p>Fresh vegetables, mozzarella cheese & spicy sauce.</p></div><div class="price">₹299</div></div>
+<div class="card"><div><h3>Kong Supreme</h3><p>Loaded with premium toppings and signature seasoning.</p></div><div class="price">₹399</div></div>
+<div class="card"><div><h3>Cheese Blast</h3><p>Extra cheese with garlic butter crust.</p></div><div class="price">₹349</div></div>
+</div>
+</div>
+</div>
+
+<div class="features">
+<div class="feature">🛵<br><b>Fast Delivery</b></div>
+<div class="feature">🌿<br><b>Fresh Ingredients</b></div>
+<div class="feature">🏅<br><b>Best Quality</b></div>
+<div class="feature">🔒<br><b>Secure Payment</b></div>
+</div>
+
+<footer>© 2026 Kongizaa Pizza. All rights reserved.</footer>
+
+<script>
+const KONG_API="https://kong-4800c904e7inwh15c.kongcloud.dev/pizza";
+async function placeOrder(){
+const order={
+name:name.value,
+email:email.value,
+phone:phone.value,
+address:address.value,
+pizza:pizza.value,
+quantity:qty.value
+};
+const r = await fetch(KONG_API,{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify(order)
+    });
+if (!r.ok) {
+
+    if (r.status === 429) {
+        alert(":no_entry_sign: Too many requests.\n\nPlease wait one minute before placing another order.");
+        return;
+    }
+
+    alert("Order failed.");
+    return;
+}
+
+const res = await r.json();
+
+alert(`:pizza: Order Confirmed!
+
+Order ID: ${res.orderId}
+
+Receipt: ${res.receiptId}
+
+Customer: ${order.name}
+
+Pizza: ${order.pizza}
+
+Quantity: ${order.quantity}
+
+Total: ₹${res.total}
+
+Please check your email inbox for your receipt.`);
+}
+</script>
+</body>
+</html>
